@@ -1,4 +1,4 @@
-"""Draw docs/banner.gif and docs/social.png from the game's own dancer, skyline and logo.
+"""Draw docs/banner.gif from the game's own dancer, skyline and logo.
 
 Run from the project root: python tools/banner.py
 """
@@ -82,7 +82,3 @@ if __name__=='__main__':
     pal.putpalette(sum(map(list,cols),[])+list(INK)*(256-len(cols)))
     ims=[Image.fromarray(s).quantize(palette=pal,dither=0).resize((W*5,H*5),Image.NEAREST) for s in shots]
     ims[0].save(out/'banner.gif',save_all=True,append_images=ims[1:],duration=70,loop=0,optimize=True)
-    s=Image.new('RGB',(1280,640),INK)
-    s.paste(NIGHT,(0,0,1280,95))
-    s.paste(Image.fromarray(shots[5]).resize((W*5,H*5),Image.NEAREST),(0,95))
-    s.save(out/'social.png',optimize=True)

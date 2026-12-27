@@ -51,7 +51,8 @@ the choreography, the stage or the beat. Install
 |---|---|
 | Every frame and the audio, `build/DabFX-data.bin` and `build/assets.h` | `python src/compile_art.py` |
 | The small animation built into the program, `build/lite.h` | `python src/tiny.py` |
-| The README's banner and the link preview | `python tools/banner.py` |
+| The README's banner | `python tools/banner.py` |
+| GitHub's link preview, `docs/social.png` (uploaded by hand: Settings > Social preview) | `python tools/social.py` |
 
 Then build and package as above. To replace the beat, pass `compile_art.py` a
 stereo 16-bit WAV of at least 16 seconds; the clock and the chart assume
