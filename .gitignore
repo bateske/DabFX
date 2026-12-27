@@ -1,0 +1,11 @@
+# Build output. The generated art and audio stay in, so the game builds without regenerating them.
+build/*
+!build/assets.h
+!build/lite.h
+!build/DabFX-data.bin
+deps/avr/
+__pycache__/
+*.pyc
+
+# This computer's own settings
+/.claude/
