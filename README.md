@@ -226,7 +226,7 @@ own terms, listed in [CREDITS.md](CREDITS.md).
 [stars-url]: https://github.com/bateske/DabFX/stargazers
 [forks-shield]: https://img.shields.io/github/forks/bateske/DabFX?style=for-the-badge&labelColor=0d0a1c&color=6246e0
 [forks-url]: https://github.com/bateske/DabFX/network/members
-[issues-shield]: https://img.shields.io/github/issues/bateske/DabFX?style=for-the-badge&labelColor=0d0a1c&color=6246e0
+[issues-shield]: docs/badges/issues.svg
 [issues-url]: https://github.com/bateske/DabFX/issues
 [license-shield]: docs/badges/license.svg
 [license-url]: https://github.com/bateske/DabFX/blob/main/LICENSE
