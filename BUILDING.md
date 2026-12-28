@@ -1,51 +1,48 @@
 # Building Dab FX
 
-How to build the game from this repository, and what is where. To just play,
-take a release: see the [README](README.md#getting-started).
+For installation instructions, see the [README](README.md#getting-started).
+For the Timer 4 fix and the speaker test, see [Sound in version 1.1](BUILD.md#sound-in-version-11).
 
 ## Prerequisites
 
-- a Bash shell (Git Bash works on Windows);
+- a Bash shell (Git Bash works on Windows)
 - the AVR GCC toolchain with avr-libc, on the `PATH` or unpacked so that
   `deps/avr/bin/avr-g++` exists. The release uses Arduino's
   7.3.0-atmel3.6.1-arduino7, which the Arduino IDE installs with its AVR
-  boards;
-- Python 3 with NumPy and Pillow.
+  boards
+- Python 3 with NumPy and Pillow. The release uses Python 3.12.
 
 The Arduino core and Arduboy2 sources are included.
 
 ## The game
 
-From the repository root:
+Run both commands from the repository root.
 
 | What | Command |
 |---|---|
-| Both firmwares, with their sizes | `bash src/build.sh` |
-| The packages, `build/DabFX.arduboy` and `build/DabFX-FXC-Mini.arduboy` | `python src/package.py` |
+| Compile `build/DabFX.hex` and report flash and RAM use | `bash src/build.sh` |
+| Create `build/DabFX.arduboy` and `build/SHA256SUMS.txt` | `python src/package.py` |
 
 If you edit the Arduino core or Arduboy2, delete `build/obj` before
 rebuilding.
 
-### Two firmwares
+### One firmware for all three boards
 
-The boards select their flash chip on different pins, so each needs its own
-compile:
+`beginFlash()` checks the pin directions left by the bootloader. It selects
+PE2 for the FX-C and Mini when PE2 is an output and PD1 is an input. Otherwise
+it uses PD1 for the FX. The package lists a single `ArduboyFX` binary, so tools
+that load the first entry get the same firmware on every board.
 
-| Firmware | Board | Flash chip select | Flag | `device` in the package |
-|---|---|---|---|---|
-| `DabFX-FX.hex` | Arduboy FX | PD1 | `CART_CS_SDA` (the default) | `ArduboyFX` |
-| `DabFX-Mini.hex` | Arduboy FX-C, Arduboy Mini | PE2 | `CART_CS_HWB` | `ArduboyMini` |
-
-The flags are the ones the ArduboyFX library uses. Both firmwares read the
-same `DabFX-data.bin`. `DabFX.arduboy` holds both; `DabFX-FXC-Mini.arduboy`
-holds only the second, for tools that install the first binary they find
-whatever the board.
+Keep `DabFX.hex` and `DabFX-data.bin` together. The game uses page `0xE000`
+for a standalone upload or the page supplied by the cart loader. If the
+`DABFX-01` marker is missing, it falls back to the built-in animation and
+beat cues.
 
 ## The art and sound
 
 The generated data is in the repository, so this is only needed after changing
-the choreography, the stage or the beat. Install
-[requirements.txt](requirements.txt) (it adds SciPy), then:
+the choreography, the stage or the beat. Install the pinned dependencies
+with `python -m pip install -r requirements.txt` before regenerating the data.
 
 | What | Command |
 |---|---|
@@ -68,12 +65,13 @@ stereo 16-bit WAV of at least 16 seconds; the clock and the chart assume
 | [`src/compile_art.py`](src/compile_art.py) | the camera, and the FX data file |
 | [`src/tiny.py`](src/tiny.py) | the backup animation for a program with no FX data |
 | `src/beat.pcm` | the loop: 16 seconds, unsigned 8-bit mono, 12,000 Hz |
-| `src/stills/` | the package's 128x64 screenshots, from the Ardens emulator |
+| `src/stills/` | the package's 128×64 screenshots from Ardens. Refresh all three PGM files after major art changes. |
 | [`deps/`](deps/) | Arduboy2 and the Arduino core, see [CREDITS.md](CREDITS.md) |
 | [`docs/`](docs/) | the README's pictures |
 | `build/` | build output; only the generated data is in git |
 
-The frames are 1,024 bytes each, in the OLED's page order: 240 for the title,
+The dancer's silhouette is drawn on a 9× grid and reduced to one bit per pixel.
+Each frame occupies 1,024 bytes in OLED page order. There are 240 for the title,
 960 for the show, 60 for idling, and 300 live dabs at each of two sizes. The
 graphics and audio are read by offset, so the program and its data file must
 come from the same build.

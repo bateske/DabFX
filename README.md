@@ -84,8 +84,8 @@ perfect one scores 5,900.
   clock, so the notes stay on the beat.
 - **Five dabs**, each to the left and the right, with a camera that punches in.
 - **A freestyle mode** with live dabs, half speed and frame-by-frame stepping.
-- **For every FX board**: a build for the Arduboy FX and one for the FX-C and
-  Mini.
+- **One download** for Arduboy FX, FX-C and Mini. The game detects the flash
+  wiring at startup.
 
 ### Built with
 
@@ -140,7 +140,7 @@ art and data, and the [Ardens][ardens-url] emulator for testing.
 | Button | Title | Play | Jam |
 |---|---|---|---|
 | Left / Right | | Dab, on the beat | Dab; one frame back or forward while frozen |
-| Up | | | Freeze, resume |
+| Up | Hold to test the speaker with sound on | | Freeze, resume |
 | Down | Sound on or off | Sound on or off | Sound on or off |
 | A | Play | Play again, on the results | Half speed, normal speed |
 | B | Jam | Back to the title | Back to the title |
@@ -148,30 +148,28 @@ art and data, and the [Ardens][ardens-url] emulator for testing.
 The sound starts the way your Arduboy's own setting has it, and the game saves
 nothing to the device.
 
+**Speaker test** — Wait for the title screen, then hold **Up** with sound on.
+You should see **GPIO TEST** and hear a steady 2 kHz tone. Release **Up** to
+return to the music. Press **Down** to toggle sound.
+
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ## Getting started
 
-1. Download the file for your Arduboy from the
-   [latest release](https://github.com/bateske/DabFX/releases/latest):
-
-   | Your Arduboy | Download |
-   |---|---|
-   | **Arduboy FX** | [DabFX.arduboy](https://github.com/bateske/DabFX/releases/download/v1.0.0/DabFX.arduboy) |
-   | **Arduboy FX-C** or **Arduboy Mini** | [DabFX-FXC-Mini.arduboy](https://github.com/bateske/DabFX/releases/download/v1.0.0/DabFX-FXC-Mini.arduboy) |
-
+1. Download [**DabFX.arduboy**](https://github.com/bateske/DabFX/releases/latest/download/DabFX.arduboy)
+   for **Arduboy FX**, **FX-C** or **Mini**. Keep the file intact.
 2. Connect the Arduboy over USB and open [Arduboy Web Tools][webtools-url] in
    Chrome or Edge.
 3. Upload the file from the Sketch tab, or add it to your cart in the Cart
    Editor.
 
 > [!NOTE]
-> The FX selects its flash chip on a different pin from the FX-C and Mini, so
-> they need different binaries. `DabFX.arduboy` holds both, for tools and
-> sites that pick the one for your board. Some tools always take the first,
-> which is the FX one; the second file holds only the FX-C and Mini binary. If
-> the animation looks reduced and the music is only a beat, you have the wrong
-> one, or the FX data was not written.
+> Version 1.1 fixes a Timer 4 setup bug that could silence the speaker on
+> hardware. If you see simpler animation and hear only short beats, the game
+> couldn't read its FX data. Upload the complete package again so the 2 MiB
+> of animation and audio are written with the program.
+> See [sound troubleshooting](BUILD.md#sound-in-version-11) for the timer fix
+> and speaker test.
 
 To build the game yourself, see [BUILDING.md](BUILDING.md).
 
@@ -187,8 +185,8 @@ FX flash chip, then draws the score, the notes and the lettering on top:
 |---|---|
 | Processor | ATmega32U4: 8-bit, 16 MHz |
 | Screen | 128x64, 1-bit |
-| Program | 26,586 B of flash |
-| RAM | 1,617 B of 2,560 B, with a 1,024 B screen buffer |
+| Program | 26,780 B of flash |
+| RAM | 1,620 B of 2,560 B, including the 1,024 B screen buffer |
 | FX data | 2 MiB: 1,860 frames and 16 seconds of audio |
 | Sound | 8-bit, 12 kHz, over PWM to the speaker |
 

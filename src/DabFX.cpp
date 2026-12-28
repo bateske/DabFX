@@ -7,25 +7,26 @@
 
 Arduboy2 ard;
 uint8_t *const screen=ard.getBuffer();
-bool hasFX;
+bool hwb,hasFX;
 uint32_t startByte;
 
 // Keep the cartridge page relocatable. The FX loader places RETI and
 // a big-endian page number in the unused fifth interrupt vector.
-// The flash chip select is fixed at compile time, as in the ArduboyFX library:
-//   Arduboy FX            PD1 (default)
-//   Arduboy FX-C and Mini PE2 (-DCART_CS_HWB). PD1 is the FX-C link port's SDA.
-#ifdef CART_CS_HWB
-#define FX_PORT PORTE
-#define FX_DDR DDRE
-#define FX_BIT PE2
-#else
-#define FX_PORT PORTD
-#define FX_DDR DDRD
-#define FX_BIT PD1
-#endif
-inline void deselect() { FX_PORT |= _BV(FX_BIT); }
-inline void selectChip() { FX_PORT &= ~_BV(FX_BIT); }
+// The standard PD1 opcodes identify an FX program to external tools.
+// Keep the secondary board path distinct for scanners that prioritize Mini.
+inline uint8_t readPortE() {
+  uint8_t v=PORTE;
+  asm volatile("" : "+r"(v));
+  return v;
+}
+inline void deselect() {
+  if(hwb) PORTE = readPortE() | _BV(PE2);
+  else PORTD |= _BV(PD1);
+}
+inline void selectChip() {
+  if(hwb) PORTE = readPortE() & ~_BV(PE2);
+  else PORTD &= ~_BV(PD1);
+}
 static inline uint8_t exchange(uint8_t v) {
   SPDR=v;
   asm volatile("nop");
@@ -43,8 +44,10 @@ void readFlash(uint32_t addr,uint8_t *out,uint16_t n) {
   deselect();
 }
 bool beginFlash() {
+  // HWB bootloaders leave PE2 configured as their flash select.
+  hwb=(DDRE&_BV(PE2)) && !(DDRD&_BV(PD1));
   deselect();
-  FX_DDR |= _BV(FX_BIT);
+  if(hwb) DDRE |= _BV(PE2); else DDRD |= _BV(PD1);
   uint16_t page=DATA_PAGE;
   if(pgm_read_word_near(0x14)==0x9518)
     page=(uint16_t(pgm_read_byte_near(0x16))<<8)|pgm_read_byte_near(0x17);
@@ -66,15 +69,55 @@ void show() {
 // Timer 4 supplies complementary PWM to the piezo. The sample clock is
 // also the master animation clock. The ISR never touches the SPI bus.
 constexpr uint8_t BLOCK=200;
+constexpr uint8_t SPEAKER_MASK=_BV(PC6)|_BV(PC7);
 uint8_t blocks[2][BLOCK];
 volatile uint8_t bank=0,sampleNo=0;
-volatile bool quiet=false;
+volatile bool quiet=false,probe=false;
+volatile uint8_t probeTicks=0;
 bool slow=false;
 ISR(TIMER3_COMPA_vect) {
   uint8_t i=sampleNo;
-  OCR4A=quiet?128:blocks[bank][i];
+  if(probe) {
+    // Switch polarity every three samples (about 2 kHz). No Timer 4 or PCM.
+    if(++probeTicks==3) {
+      probeTicks=0;
+      PORTC^=SPEAKER_MASK;
+    }
+  } else {
+    TC4H=0;
+    OCR4A=quiet?128:blocks[bank][i];
+  }
   if(++i==BLOCK) { bank^=1; i=0; }
   sampleNo=i;
+}
+// Call with interrupts masked. TCCR4C[7:4] are writable shadows of
+// TCCR4A[7:4] on the 32U4. Select complementary OC4A *after* clearing C.
+void speakerPWM() {
+  TCCR4B=0;
+  TCCR4A=0;
+  TCCR4C=0;
+  TCCR4D=0;
+  TCCR4E=0;
+  TC4H=0; OCR4C=255;
+  TC4H=0; OCR4A=128;
+  TC4H=0; TCNT4=0;
+  TCCR4A=_BV(COM4A0)|_BV(PWM4A);
+  TCCR4B=_BV(CS40);
+}
+void speakerProbe(bool on) {
+  if(on==probe) return;
+  ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
+    if(on) {
+      PORTC=(PORTC&~SPEAKER_MASK)|_BV(PC6);
+      TCCR4A=0;
+      TCCR4B=0;
+      probeTicks=0;
+    } else {
+      PORTC&=~SPEAKER_MASK;
+      speakerPWM();
+    }
+    probe=on;
+  }
 }
 void setSpeed(bool half) {
   if(half==slow) return;
@@ -86,13 +129,7 @@ void setSpeed(bool half) {
 }
 void playClock() {
   ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
-    TCCR4B=0;
-    TCCR4A=_BV(COM4A0)|_BV(PWM4A);
-    TCCR4C=TCCR4D=TCCR4E=0;
-    TC4H=0; OCR4C=255;
-    TC4H=0; OCR4A=128;
-    TC4H=0; TCNT4=0;
-    TCCR4B=_BV(CS40);
+    speakerPWM();
     TCCR3B=TCCR3A=0;
     TCNT3=0; OCR3A=1332;
     TIFR3=_BV(OCF3A);
@@ -215,6 +252,7 @@ void input() {
 
   } else updatePlay();
   quiet=frozen;
+  speakerProbe(mode==TITLE && (now&UP_BUTTON) && ard.audio.enabled());
 }
 // Page operations keep the scoreboard, overlay and lane cheap on an 8-bit CPU.
 // Coordinates passed to these routines are fully on screen.
@@ -410,7 +448,8 @@ void render() {
       ard.fillTriangle(8,2,8,6,11,4,WHITE);
     }
   }
-  if(toast) {
+  if(probe) banner(5,F("GPIO TEST"),9);
+  else if(toast) {
     if(speedNotice) {
       if(slow)banner(5,F("HALF SPEED"),10);
       else banner(5,F("NORMAL"),6);
