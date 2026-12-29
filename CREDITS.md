@@ -15,3 +15,12 @@ of either library.
 
 `src/beat.pcm` is an original loop generated with OpenAI Sound, then edited
 and mastered for the Arduboy's speaker.
+
+## Browser arcade
+
+The cabinet and player integration are adapted from Kevin Bates's
+[Ardublade arcade](https://github.com/bateske/Ardublade/tree/eb6cdbb68a907ddd7060c128bfbe73572ce9be99/docs/arcade)
+under the same [MIT license](LICENSE).
+
+* Peter Brown's [Ardens Player v0.25.16](https://github.com/tiberiusbrown/Ardens/releases/tag/v0.25.16) runs the cartridge in the browser under the [MIT license](docs/arcade/vendor/LICENSE.txt).
+* [Jersey 10](https://github.com/scfried/soft-type-jersey) by the Soft Type Project Authors is included under the [SIL Open Font License 1.1](docs/arcade/vendor/OFL.txt).

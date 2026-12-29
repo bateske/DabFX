@@ -5,4 +5,8 @@
 *.bin binary
 *.pcm binary
 *.pgm binary
+*.arduboy binary
+*.wasm binary
+*.ttf binary
+docs/arcade/vendor/** -text
 deps/** -text

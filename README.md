@@ -2,7 +2,7 @@
 
 <div align="center">
 
-<a href="https://github.com/bateske/DabFX">
+<a href="https://bateske.github.io/DabFX/">
   <img src="docs/banner.gif" alt="The DAB FX logo beside a dancer dabbing left and right in front of a full moon, over a city skyline, while arrows slide into a box on the beat" width="100%">
 </a>
 
@@ -18,6 +18,8 @@
 [![Platform][platform-shield]][arduboy-url] [![Boards][boards-shield]](#getting-started) [![Program][flash-shield]](#how-it-works) [![FX data][data-shield]](#how-it-works) [![RAM][ram-shield]](#how-it-works)
 
 <p>
+  <a href="https://bateske.github.io/DabFX/"><strong>Play in your browser</strong></a>
+  ·
   <a href="https://www.youtube.com/shorts/vbCkCsyrfgI"><strong>▶ Watch the launch video</strong></a>
   ·
   <a href="https://github.com/bateske/DabFX/releases/latest"><strong>Download the game »</strong></a>
@@ -136,6 +138,10 @@ art and data, and the [Ardens][ardens-url] emulator for testing.
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ## Controls
+
+In the [browser arcade](https://bateske.github.io/DabFX/), press Enter to
+start. Use **Z** for A (Play), **X** for B (Jam) and the arrow keys, or tap
+the cabinet buttons. **P** pauses, **M** mutes and **F** toggles fullscreen.
 
 | Button | Title | Play | Jam |
 |---|---|---|---|

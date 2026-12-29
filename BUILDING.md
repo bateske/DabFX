@@ -38,6 +38,19 @@ for a standalone upload or the page supplied by the cart loader. If the
 `DABFX-01` marker is missing, it falls back to the built-in animation and
 beat cues.
 
+## Browser arcade
+
+GitHub Pages serves `main` from `/docs`. Preview it locally with
+`python -m http.server 8000 --directory docs --bind 127.0.0.1` and open
+[localhost:8000](http://localhost:8000/). The player needs WebGL 2 and
+WebAssembly. All files are served locally, including the emulator and font.
+
+For a new release, copy the packaged `build/DabFX.arduboy` to
+`docs/arcade/DabFX.arduboy`. Check its SHA-256 against the release and
+update the `?v=` values in `docs/index.html`, `docs/arcade/player.html`
+and `docs/arcade/player.js`. Test Play, Jam, sound and pause before pushing.
+Run `python tools/arcade.py` to redraw the arcade graphics if needed.
+
 ## The art and sound
 
 The generated data is in the repository, so this is only needed after changing

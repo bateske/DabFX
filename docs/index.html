@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0c0820">
+  <title>Dab FX • Rooftop Rhythm Arcade</title>
+  <meta name="description" content="Play Dab FX in your browser. Tap left or right on the beat under the rooftop moon in this pocket rhythm game for Arduboy FX.">
+  <meta property="og:title" content="Play Dab FX • Rooftop Rhythm Arcade">
+  <meta property="og:description" content="59 notes. Two directions. Can you ace every beat?">
+  <meta property="og:image" content="https://bateske.github.io/DabFX/social.png">
+  <link rel="icon" href="arcade/icon.png">
+  <link rel="preload" href="arcade/vendor/Jersey10-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="arcade/cabinet.css">
+</head>
+<body>
+  <div class="room" aria-hidden="true"></div>
+  <header>
+    <a class="brand" href="https://github.com/bateske/DabFX" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 28" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M3 0h18v2h2v24h-2v2H3v-2H1V2h2zM4 4v11h16V4zm3 13v2H5v2h2v2h2v-2h2v-2H9v-2z"/><path fill="#cdff35" d="M13 21h3v3h-3zm4-3h3v3h-3z"/></svg>
+      <span>Arduboy <b>FX</b></span>
+    </a>
+    <nav aria-label="Arcade">
+      <button id="help" aria-label="How to play" title="How to play (H)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h10l3 3 2 9-2 2h-2l-4-4h-4l-4 4H4l-2-2 2-9zM6 10h4M8 8v4m6-1h.5M17 9h.5"/></svg>
+        <span>How to play</span>
+      </button>
+      <button id="sound" aria-label="Mute sound" title="Mute sound (M)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3z"/><path class="on" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="off" d="m16 9 6 6m0-6-6 6"/></svg>
+      </button>
+      <button id="full" aria-label="Fullscreen" title="Fullscreen (F)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="on" d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><path class="off" d="M9 3v6H3m18 0h-6V3m0 18v-6h6M3 15h6v6"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="splash" aria-label="Start the game">
+      <div class="stage" aria-hidden="true">
+        <div class="moon"></div>
+        <div class="dancer"></div>
+        <svg class="notes" viewBox="0 0 160 112" fill-rule="evenodd">
+          <path d="M8 30v-4h2v-1h4V14h3v2h3v2h2v3h-3v-2h-2v10h-2v2h-6v-1z"/>
+          <path d="M144 74V60l13-3v14h-2v2h-5v-2h-1v-3h2v-1h3v-6l-7 2v11h-2v2h-5v-1h-1v-4h2v-1h3z"/>
+        </svg>
+      </div>
+      <h1><img alt="Dab FX" src="arcade/logo.png"></h1>
+      <div class="entry">
+        <button id="start" class="big" disabled><span></span></button>
+        <div id="credit" role="status">Loading cartridge</div>
+      </div>
+      <noscript>This arcade needs JavaScript and WebGL 2. You can also download the game below.</noscript>
+    </section>
+
+    <section id="machine" aria-label="Dab FX arcade cabinet" inert>
+      <div class="case">
+        <div class="backlight"><img src="arcade/marquee.png" alt="Dab FX"></div>
+        <div class="monitor">
+          <div class="speaker"></div><div class="speaker"></div>
+          <div class="bezel">
+            <div class="screen">
+              <script src="arcade/cabinet.js?v=1.1.0"></script>
+              <iframe id="player" title="Dab FX running in Ardens" src="arcade/player.html?v=1.1.0" allow="autoplay" tabindex="-1"></iframe>
+            </div>
+          </div>
+          <div class="power">Power</div>
+          <div class="plate">Arduboy <b>FX</b></div>
+          <div class="model">DFX-01</div>
+        </div>
+        <canvas id="meter" width="255" height="17" aria-hidden="true"></canvas>
+      </div>
+      <div class="deck">
+        <div class="laminate"></div>
+        <div class="hardware">
+          <button class="action pad" id="left" aria-label="Dab left" title="Left arrow"><span></span></button>
+          <button class="action" id="buttonA" aria-label="A • Play, retry or half speed" title="A (Z)"><span>A</span></button>
+          <button class="action small" id="up" aria-label="Up • Freeze or resume Jam" title="Up"><span></span></button>
+          <button class="action small" id="down" aria-label="Down • Toggle game speaker" title="Down"><span></span></button>
+          <button class="action" id="buttonB" aria-label="B • Jam or back" title="B (X)"><span>B</span></button>
+          <button class="action pad" id="right" aria-label="Dab right" title="Right arrow"><span></span></button>
+          <div class="hint keyLeft">Left</div>
+          <div class="hint keyA">Z · Play</div>
+          <div class="hint keyB">X · Jam</div>
+          <div class="hint keyRight">Right</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <a href="https://github.com/bateske/DabFX/releases/latest" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> Download
+    </a>
+    <a href="https://github.com/bateske/DabFX" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 22v-4c-4 2-5-1-5-1l-2-2m13 7v-4l-1-2c4 0 7-2 7-7l-1-3V2l-4 1a14 14 0 0 0-8 0L4 2v4L3 9q0 7 7 7l-1 2"/></svg> GitHub
+    </a>
+  </footer>
+
+  <dialog id="guide" aria-labelledby="guideTitle">
+    <h2 id="guideTitle">How to play</h2>
+    <p>Choose a mode on the title screen. Use your keyboard or tap the cabinet buttons.</p>
+    <dl>
+      <dt>A <kbd>Z</kbd></dt>
+      <dd>Play a round. After four beats, tap left or right as the matching arrow reaches the box. Ace all 59 for 5,900 points. Press A to retry after a round.</dd>
+      <dt>B <kbd>X</kbd></dt>
+      <dd>Jam for fun. Tap left or right to dab, A for half speed, or up to freeze and step with left and right. Press B in either mode to return to the title.</dd>
+      <dt>Down <kbd>↓</kbd></dt>
+      <dd>Toggle the in-game speaker independently of the arcade mute.</dd>
+    </dl>
+    <p class="note">P pauses · M mutes · F toggles fullscreen<br>Your high score lasts until you reload the page.</p>
+    <button class="big" id="back">Back</button>
+    <small>Powered by <a href="https://github.com/tiberiusbrown/Ardens/releases/tag/v0.25.16" target="_blank" rel="noopener">Ardens</a> · <a href="arcade/vendor/LICENSE.txt" target="_blank" rel="noopener">MIT</a> · <a href="arcade/vendor/OFL.txt" target="_blank" rel="noopener">Jersey 10</a></small>
+  </dialog>
+</body>
+</html>
